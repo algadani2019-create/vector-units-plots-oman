@@ -1096,41 +1096,10 @@
 
     const map = L.map('map', { preferCanvas: true }).setView([21.5, 57.2], 6);
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 19, attribution: 'Esri' }).addTo(map);
-
-    (function setupWhiteMapStyleSync() {
-      function syncPolygonFills() {
-        const isWhite = map.hasLayer(whiteMap);
-        map.eachLayer(layer => {
-          if (layer && typeof layer.setStyle === 'function' && layer.feature && layer.feature.geometry) {
-            const p = layer.feature.properties || {};
-            if (p.plot !== undefined) {
-              layer.setStyle({ fillOpacity: isWhite ? 0 : 0.14 });
-            } else if (p.unit !== undefined) {
-              layer.setStyle({ fillOpacity: isWhite ? 0 : 0.12 });
-            }
-          }
-        });
-      }
-      map.on('baselayerchange', syncPolygonFills);
-      map.on('layeradd', syncPolygonFills);
-    })();
-
-    const googleRoadmap = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: ['0','1','2','3'], maxZoom: 20, attribution: 'Google Maps' });
-    const whiteMap = L.gridLayer({ maxZoom: 20, attribution: 'White Map' });
-    whiteMap.createTile = function(coords) {
-      const tile = document.createElement('canvas');
-      const size = this.getTileSize();
-      tile.width = size.x;
-      tile.height = size.y;
-      const ctx = tile.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, tile.width, tile.height);
-      return tile;
-    };
+const googleRoadmap = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: ['0','1','2','3'], maxZoom: 20, attribution: 'Google Maps' });
     L.control.layers({
       'Satellite': sat,
-      'Google Maps': googleRoadmap,
-      'White Map': whiteMap
+      'Google Maps': googleRoadmap
     }).addTo(map);
 
     let unitHighlightActive = false;
